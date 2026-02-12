@@ -1,0 +1,18 @@
+{
+    "admin": {
+        "senha": "nane@2026",
+        "tipo": "admin",
+        "permissoes": [
+            "vendas",
+            "estoque",
+            "usuarios"
+        ]
+    },
+    "cliente": {
+        "senha": "cliente@2026",
+        "tipo": "cliente",
+        "permissoes": [
+            "vendas"
+        ]
+    }
+}

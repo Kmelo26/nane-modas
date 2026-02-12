@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+
+{% block conteudo %}
+<h2>Cadastrar Novo Fornecedor</h2>
+
+<div class="box">
+    <form method="POST" action="{{ url_for('cadastrar_fornecedor') }}">
+        <input type="hidden" name="acao" value="adicionar">
+        
+        <label for="nome">Nome do Fornecedor *</label>
+        <input type="text" name="nome" id="nome" required autofocus>
+        
+        <label for="contato">Contato (Telefone)</label>
+        <input type="text" name="contato" id="contato" placeholder="Ex: (11) 99999-9999">
+        
+        <label for="endereco">Endereço</label>
+        <input type="text" name="endereco" id="endereco" placeholder="Ex: Rua das Flores, 123, São Paulo">
+        
+        <div style="margin-top: 15px;">
+            <button type="submit" class="btn">Cadastrar Fornecedor</button>
+            <a href="{{ url_for('fornecedor') }}" class="btn" style="background: #6c757d; text-decoration: none; display: inline-block; padding: 8px 18px;">Voltar</a>
+        </div>
+    </form>
+</div>
+
+{% endblock %}

@@ -1,0 +1,115 @@
+{% extends "base.html" %}
+
+{% block conteudo %}
+<h2>Gerenciar Fornecedores</h2>
+
+<!-- BOTÃO PARA NOVO FORNECEDOR -->
+<div style="margin-bottom: 15px; text-align: right;">
+    <button id="btnNovoFornecedor" class="btn" onclick="toggleFormulario()" style="font-size: 0.9em; padding: 6px 12px;">+ Novo Fornecedor</button>
+</div>
+
+<!-- ADICIONAR NOVO FORNECEDOR (INICIALMENTE OCULTO) -->
+<div class="box" id="formularioNovo" style="display: none;">
+    <h3>Adicionar Novo Fornecedor</h3>
+    <form method="POST">
+        <input type="hidden" name="acao" value="adicionar">
+        
+        <label for="nome">Nome do Fornecedor *</label>
+        <input type="text" name="nome" id="nome" required>
+        
+        <label for="contato">Contato (Telefone)</label>
+        <input type="text" name="contato" id="contato">
+        
+        <label for="endereco">Endereço</label>
+        <input type="text" name="endereco" id="endereco">
+        
+        <button type="submit" class="btn" style="margin-top: 10px;">Adicionar Fornecedor</button>
+        <button type="button" class="btn" onclick="toggleFormulario()" style="margin-top: 10px; background: #6c757d;">Cancelar</button>
+    </form>
+</div>
+
+<!-- LISTA DE FORNECEDORES -->
+<div class="box">
+    <h3>Fornecedores Cadastrados</h3>
+    
+    <!-- FILTRO DE PESQUISA -->
+    <div style="margin-bottom: 15px;">
+        <label for="filtro">Pesquisar:</label>
+        <input type="text" id="filtro" placeholder="Digite o nome, contato ou email..." style="width: 100%; padding: 8px; border-radius: 5px; border: 1px solid #ccc; font-size: 1em;">
+    </div>
+    
+    {% if fornecedores %}
+        <table id="tabelaFornecedores" style="width: 100%; border-collapse: collapse;">
+            <thead>
+                <tr style="background: #8B1538; color: white;">
+                    <th style="padding: 10px; text-align: left; border: 1px solid #ddd;">Nome</th>
+                    <th style="padding: 10px; text-align: left; border: 1px solid #ddd;">Contato</th>
+                    <th style="padding: 10px; text-align: left; border: 1px solid #ddd;">Endereço</th>
+                    <th style="padding: 10px; text-align: center; border: 1px solid #ddd;">Data Criação</th>
+                    <th style="padding: 10px; text-align: center; border: 1px solid #ddd;">Ações</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for forn in fornecedores %}
+                    <tr class="linhaFornecedor" style="border: 1px solid #ddd;">
+                        <td style="padding: 10px; border: 1px solid #ddd;" class="nome">{{ forn.nome }}</td>
+                        <td style="padding: 10px; border: 1px solid #ddd;" class="contato">{{ forn.contato or "-" }}</td>
+                        <td style="padding: 10px; border: 1px solid #ddd;" class="endereco">{{ forn.endereco or "-" }}</td>
+                        <td style="padding: 10px; text-align: center; border: 1px solid #ddd;">{{ forn.data_criacao | br_date }}</td>
+                        <td style="padding: 10px; text-align: center; border: 1px solid #ddd;">
+                            <form method="POST" style="display: inline;">
+                                <input type="hidden" name="acao" value="deletar">
+                                <input type="hidden" name="fornecedor_id" value="{{ forn.id }}">
+                                <button type="submit" class="btn" onclick="return confirm('Tem certeza que deseja deletar este fornecedor?');" style="background: #dc3545; padding: 5px 10px; font-size: 0.9em;">Deletar</button>
+                            </form>
+                        </td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        
+        <p id="mensagemVazia" style="display: none; margin-top: 15px; text-align: center; color: #666;">Nenhum fornecedor encontrado com os critérios de busca.</p>
+    {% else %}
+        <p>Nenhum fornecedor cadastrado ainda.</p>
+    {% endif %}
+</div>
+
+<script>
+function toggleFormulario() {
+    const formulario = document.getElementById('formularioNovo');
+    if (formulario.style.display === 'none') {
+        formulario.style.display = 'block';
+        document.getElementById('nome').focus();
+    } else {
+        formulario.style.display = 'none';
+    }
+}
+
+document.getElementById('filtro').addEventListener('keyup', function() {
+    const filtro = this.value.toLowerCase();
+    const linhas = document.querySelectorAll('.linhaFornecedor');
+    let encontrados = 0;
+    
+    linhas.forEach(function(linha) {
+        const nome = linha.querySelector('.nome').textContent.toLowerCase();
+        const contato = linha.querySelector('.contato').textContent.toLowerCase();
+        const endereco = linha.querySelector('.endereco').textContent.toLowerCase();
+        
+        if (nome.includes(filtro) || contato.includes(filtro) || endereco.includes(filtro)) {
+            linha.style.display = '';
+            encontrados++;
+        } else {
+            linha.style.display = 'none';
+        }
+    });
+    
+    const mensagem = document.getElementById('mensagemVazia');
+    if (encontrados === 0 && linhas.length > 0) {
+        mensagem.style.display = 'block';
+    } else {
+        mensagem.style.display = 'none';
+    }
+});
+</script>
+
+{% endblock %}
